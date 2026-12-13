@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FE class · Classflow</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<a href="./index.html" class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#224be9" d="M1 10 18 1l17 9-17 9zM1 23l17 9 17-9v5l-17 8L1 28z"/><path fill="#68a0ff" d="m1 14 17 9 17-9v5l-17 9L1 19z"/></svg>Classflow</a>
+<span class="crumb">My classes <i data-icon="right"></i> <strong>FE class</strong></span>
+<button class="bell" data-action="Notifications" aria-label="Notifications"><i data-icon="bell"></i></button>
+<button class="avatar me" data-action="Profile" aria-label="Student profile">AS</button>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<svg id="chip" viewBox="0 0 570 240" aria-hidden="true"></svg>
+<div class="info">
+<small>B.TECH &nbsp; / &nbsp; SEMESTER 1</small>
+<h1>FE class</h1>
+<div class="meta"><span><i data-icon="user"></i> Dr Harimurugan</span><span><i data-icon="building"></i> CY-202</span><span>Section A5</span></div>
+<div class="row"><button data-action="People"><i data-icon="people"></i> People <b>6</b></button><button data-action="Leaderboard"><i data-icon="cup"></i>Leaderboard</button></div>
+</div>
+</section>
+<nav aria-label="Class sections"></nav>
+<div class="layout">
+<section>
+<div class="toolbar row"><label><i data-icon="search"></i><input type="search" placeholder="Search this class..." aria-label="Search this class"></label>
+<button id="filter"><i data-icon="filter"></i> Filter</button></div>
+<div id="feed" aria-live="polite"></div>
+</section>
+<aside>
+<section class="card upcoming"><div class="row"><h2>Upcoming</h2><button class="link" data-action="All tasks">View all</button></div><div id="tasks"></div></section>
+<section class="card"><h2>Attendance</h2><p class="muted">No attendance recorded yet.</p></section>
+</aside>
+</div>
+</main>
+<dialog><div class="row"><h2 id="title"></h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><div id="detail"></div></dialog>
+</body>
+</html>
