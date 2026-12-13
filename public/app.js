@@ -65,20 +65,45 @@ function save(){
   try{localStorage.setItem('fe-v1',JSON.stringify(state));}catch{}
 }
 
-// Only change sides offscreen, so small scroll reversals never jump.
+// Complete the last part of the scroll without changing document height.
 const hero=$('.hero');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let returning=false,previousProgress=0;
+const cutoff=.7;
+let returning=false,previousY=0,finish=null,frame=0,progress=0,lastTime=0;
 function positionHero(){
- const distance=Math.min(hero.offsetHeight*.78, Math.max(1,document.documentElement.scrollHeight-innerHeight));
- const progress=reducedMotion.matches?0:Math.max(0,Math.min(1,scrollY/distance));
+ if(!frame)frame=requestAnimationFrame(moveHero);
+}
+function moveHero(now){
+ frame=0;
+ const y=Math.max(0,scrollY);
+ const height=hero.offsetHeight;
+ const end=hero.offsetTop+height-$('header').offsetHeight;
+ const trigger=height*cutoff;
+ const reduce=reducedMotion.matches;
+ if(reduce||y<previousY||y>=end)finish=null;
+ else if(previousY<trigger&&y>=trigger)finish={from:y,start:now};
+ previousY=y;
+
+ // Follow the wheel or finger first. Reversing direction cancels the snap.
+ if(finish){
+   const t=Math.min(1,(now-finish.start)/340);
+   const next=finish.from+(end-finish.from)*(1-(1-t)**3);
+   if(next>y)window.scrollTo(0,next);
+   if(t===1)finish=null;
+ }
+ const target=reduce?0:Math.min(1,y<trigger?y/height:cutoff+(1-cutoff)*(y-trigger)/(end-trigger));
+ const elapsed=Math.min(50,now-lastTime);
+ lastTime=now;
+ if(progress===1&&target<1)returning=true;
+ // Time-based smoothing keeps wheel steps soft at different refresh rates.
+ progress+=(target-progress)*(1-Math.exp(-elapsed/52));
+ if(reduce||Math.abs(target-progress)<.001)progress=target;
  if(progress===0)returning=false;
- if(previousProgress===1&&progress<1&&progress>0)returning=true;
- previousProgress=progress;
- const offset=innerWidth-hero.offsetLeft+1;
- const x=progress*offset*(returning?-1:1);
- hero.style.transform=progress?'translateX('+x+'px)':'';
+ const x=progress*(innerWidth-hero.offsetLeft+1)*(returning?-1:1);
+ hero.style.transform=progress?'translate3d('+x+'px,0,0)':'';
+ hero.style.opacity=Math.min(1,(1-progress)/(1-cutoff));
  hero.inert=progress===1;
+ if(finish||progress!==target)positionHero();
 }
 window.addEventListener('scroll',positionHero,{passive:true});
 window.addEventListener('resize',positionHero);
@@ -181,6 +206,33 @@ function editor(value,submit){
    if(text){submit(text);save();render();dialog.close()}
  };
 }
+let leavingTask=null;
+async function openTask(button,i){
+ if(leavingTask)return;
+ if(!reducedMotion.matches){
+   leavingTask=button.animate([
+     {transform:'translateX(0)',opacity:1},
+     {transform:'translateX(75%)',opacity:0}
+   ],{duration:230,easing:'cubic-bezier(.45,0,.8,.45)',fill:'forwards'});
+   await leavingTask.finished;
+   leavingTask.cancel();
+   leavingTask=null;
+   if(!button.isConnected||button.closest('dialog:not([open])'))return;
+ }
+ const [name,type,date,body]=tasks[i];
+ show(name,'<p class="muted">'+type+' · '+date+'</p><p>'+body+'</p>');
+ if(i===0)$('#detail').innerHTML+=choice('Z parameter','correct')+choice('Y parameter','wrong');
+ if(i===1)editor(state.answer||'',v=>{state.answer=v;state.done1=true});
+ if(i===2)$('#detail').innerHTML+=choice('Download notes','download1')+choice(state.done2?'Mark unread':'Mark complete','read');
+ if(!reducedMotion.matches){
+   dialog.animate([
+     {opacity:0,transform:'translateY(16px) scale(.88)'},
+     {opacity:1,transform:'translateY(-2px) scale(1.025)',offset:.72},
+     {opacity:1,transform:'none'}
+   ],{duration:300,easing:'ease-out'});
+   if(button.isConnected)button.animate([{opacity:0},{opacity:1}],{delay:180,duration:180,fill:'backwards'});
+ }
+}
 document.addEventListener('click',e=>{
  const button=e.target.closest('button');
  if(!button)return;
@@ -206,13 +258,7 @@ document.addEventListener('click',e=>{
  if(a==='Leaderboard')show(a,['Mudit Golchha · 98','Diya Rao · 94','Aarav Shah · 90'].map((m,j)=>'<p>'+(j+1)+'. '+m+' points</p>').join(''));
  if(a==='Notifications')openNotifications();
  if(a==='All tasks')show(a,tasks.map(task).join(''));
- if(a.startsWith('task')){
-   const [name,type,date,body]=tasks[i];
-   show(name,'<p class="muted">'+type+' · '+date+'</p><p>'+body+'</p>');
-   if(i===0)$('#detail').innerHTML+=choice('Z parameter','correct')+choice('Y parameter','wrong');
-   if(i===1)editor(state.answer||'',v=>{state.answer=v;state.done1=true});
-   if(i===2)$('#detail').innerHTML+=choice('Download notes','download1')+choice(state.done2?'Mark unread':'Mark complete','read');
- }
+ if(a.startsWith('task'))return openTask(button,i);
  if(a==='correct'||a==='wrong'){
    state.done0=true;state.score='Network analysis · '+(a==='correct'?'1/1':'0/1');
    show(state.score,'<p>Z parameters express voltages in terms of currents.</p>');
