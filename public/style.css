@@ -4,7 +4,7 @@ body{margin:0;background:#f5f7fb;color:#172441;font:15px/1.5 "Segoe UI",Arial,sa
 .wrap{width:min(1180px,92%);margin:auto}
 .row,.brand,button,.meta,.meta span,label,.crumb,nav,.author,.file{display:flex;align-items:center;gap:10px}
 header{background:white;border-bottom:1px solid var(--line);margin-bottom:26px;position:sticky;top:0;z-index:5}
-html{overflow-x:clip;scroll-padding-top:76px}
+html{--bar-top:85px;overflow-x:clip;scroll-padding-top:calc(var(--bar-top) + 72px)}
 body{overflow-x:clip}
 header .row{height:72px;gap:20px}
 .brand{font-weight:750;font-size:23px;letter-spacing:-1px;text-decoration:none;color:inherit}
@@ -47,9 +47,26 @@ h1{font-size:42px;letter-spacing:-1.5px;line-height:1.2;margin:4px 0 10px}
 .hero button{background:#ffffff19;border:1px solid #ffffff50;padding:8px 14px}
 .hero button:hover{background:#ffffff35;color:white}
 .hero b{background:#ffffff2b;padding:0 7px;border-radius:6px;font-size:12px}
-nav{margin:12px 0 22px;gap:24px;overflow:auto;border-bottom:1px solid #d8dfeb}
-nav button{padding:16px 4px;border-radius:0;border-bottom:3px solid transparent;color:#54617a;white-space:nowrap}
+nav{
+ position:sticky;top:var(--bar-top);z-index:4;
+ margin:12px auto 22px;gap:24px;max-width:1180px;
+ overflow-x:auto;scrollbar-width:none;scroll-padding-inline:10px;
+ height:57px;border-bottom:1px solid #d8dfeb;
+}
+nav button{padding:16px 4px;border-radius:0;border-bottom:3px solid transparent;color:#54617a;white-space:nowrap;flex:none}
+nav button:focus-visible{outline-offset:-3px}
 nav .active{color:var(--blue);border-color:currentColor}
+nav.floating{
+ max-width:770px;gap:4px;padding-inline:8px;border-radius:20px;
+ background:white;border-color:transparent;
+ box-shadow:0 8px 24px #142b5c1c,0 2px 6px #142b5c0c,0 0 0 1px #dfe6f1;
+}
+nav.floating button{flex:1 0 auto;padding:10px 12px;border:0;border-radius:13px}
+nav.floating .active{background:var(--blue);color:white}
+@media(prefers-reduced-motion:no-preference){
+ nav{transition:max-width .32s ease,box-shadow .25s,background-color .22s,border-radius .25s,gap .25s,padding .25s}
+ nav button{transition:background-color .2s,color .2s,border-radius .2s}
+}
 .layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(305px,1fr);gap:24px;padding-bottom:50px;align-items:start}
 /* Keep enough room to scroll the hero away even on short tabs. */
 .layout{min-height:calc(100dvh - 126px)}
@@ -100,10 +117,10 @@ textarea{width:100%;padding:10px;border:1px solid #bac7df;border-radius:8px}
 #chip{width:310px;top:-42px;right:-60px;opacity:.85}
 .info{padding:20px}h1{font-size:32px}.meta{font-size:12px;flex-wrap:wrap;row-gap:6px}
 .meta span+span{padding-left:8px;margin-left:8px}.hero button{padding:8px;font-size:13px}
-nav{gap:14px;margin:5px 0 15px}.pin{font-size:0;gap:0;padding:3px}
+html{--bar-top:71px}
+nav{gap:14px;margin:8px auto 15px}.pin{font-size:0;gap:0;padding:3px}
 .author{gap:7px;font-size:14px}.brand{font-size:21px}.avatar{width:36px;height:36px}
 }
 @media(max-width:550px){#chip{width:250px;top:-59px;right:-54px}.meta{margin-top:22px}.info{padding:16px}.meta i{display:none}.hero .row{margin-top:16px}.actions{gap:4px}.card{padding:14px}.author button{padding:3px}}
-nav{scrollbar-width:none}
 .task>i:last-child{margin-left:auto;color:#8592ac}
 @media(max-width:550px){#chip{right:-32px;top:-56px}.pin{flex-shrink:0}.file span{overflow-wrap:anywhere}}

@@ -67,6 +67,7 @@ function save(){
 
 // Complete the last part of the scroll without changing document height.
 const hero=$('.hero');
+const classNav=$('nav');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const cutoff=.7;
 let returning=false,previousY=0,finish=null,frame=0,progress=0,lastTime=0;
@@ -103,6 +104,7 @@ function moveHero(now){
  hero.style.transform=progress?'translate3d('+x+'px,0,0)':'';
  hero.style.opacity=Math.min(1,(1-progress)/(1-cutoff));
  hero.inert=progress===1;
+ classNav.classList.toggle('floating',y>=end-1);
  if(finish||progress!==target)positionHero();
 }
 window.addEventListener('scroll',positionHero,{passive:true});
@@ -164,7 +166,7 @@ function post([author,initials,date,message,,file],i){
  ${comments.map(c=>'<p><strong>You</strong> '+escapeText(c)+'</p>').join('')}</article>`;
 }
 function render(){
- $('nav').innerHTML=tabs.map(t=>`<button data-tab="${t}" class="${t===section?'active':''}">${t}</button>`).join('');
+ classNav.innerHTML=tabs.map(t=>`<button data-tab="${t}" ${t===section?'class="active" aria-current="page"':''}>${t}</button>`).join('');
  $('#tasks').innerHTML=tasks.map(task).join('');
  $('.toolbar').style.display=['Stream','Materials','Saved'].includes(section)?'flex':'none';
  $('#filter').style.display=section==='Stream'?'flex':'none';
@@ -185,9 +187,16 @@ function render(){
 }
 function panel(content){return '<section class="card"><h2>'+section+'</h2>'+content+'</section>'}
 function change(tab){
+ const top=hero.offsetTop+hero.offsetHeight-$('header').offsetHeight;
+ const wasFloating=scrollY>=top-1;
  section=tab;filter='All posts';$('input').value='';render();
  refreshNotifications();
- $('nav .active').scrollIntoView({block:'nearest',inline:'nearest'});
+ if(wasFloating)window.scrollTo(0,top);
+ const active=classNav.querySelector('.active');
+ classNav.scrollTo({
+   left:active.offsetLeft+(active.offsetWidth-classNav.clientWidth)/2,
+   behavior:reducedMotion.matches?'instant':'smooth'
+ });
 }
 const dialog=$('dialog');
 function show(title,content){
