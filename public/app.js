@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const paths = {
+  quiz:'M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M9 9a3 3 0 1 1 4 2.83q-1 .4-1 2.17M12 17h.01',
   user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2q0-5 8-5t8 5v2',
   people:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20v-2q0-4 7-4t7 4v2M17 4q6 4 0 8m1 3q4 0 4 5',
   building:'M5 21V3h14v18M2 21h20M9 7h1m4 0h1M9 11h1m4 0h1M11 21v-5h2v5',
@@ -63,6 +64,63 @@ try{ state=JSON.parse(localStorage.getItem('fe-v1'))||{}; }catch{}
 function save(){
   try{localStorage.setItem('fe-v1',JSON.stringify(state));}catch{}
 }
+
+// Only change sides offscreen, so small scroll reversals never jump.
+const hero=$('.hero');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let returning=false,previousProgress=0;
+function positionHero(){
+ const distance=Math.min(hero.offsetHeight*.78, Math.max(1,document.documentElement.scrollHeight-innerHeight));
+ const progress=reducedMotion.matches?0:Math.max(0,Math.min(1,scrollY/distance));
+ if(progress===0)returning=false;
+ if(previousProgress===1&&progress<1&&progress>0)returning=true;
+ previousProgress=progress;
+ const offset=innerWidth-hero.offsetLeft+1;
+ const x=progress*offset*(returning?-1:1);
+ hero.style.transform=progress?'translateX('+x+'px)':'';
+ hero.inert=progress===1;
+}
+window.addEventListener('scroll',positionHero,{passive:true});
+window.addEventListener('resize',positionHero);
+reducedMotion.addEventListener('change',positionHero);
+new ResizeObserver(positionHero).observe(document.body);
+
+const notices=[
+ {id:'network-quiz',type:'quiz',text:'Network analysis quiz · Dec 15 at 10:00 AM'},
+ {id:'pinned-review',type:'message',text:'Dr Harimurugan pinned an announcement.'},
+ {id:'shared-notes',type:'message',text:'Mudit Golchha shared Two-Port Networks.'}
+];
+const bell=$('.bell');
+const preview=$('.preview');
+let previewTimer;
+function refreshNotifications(){
+ clearTimeout(previewTimer);
+ preview.classList.remove('open');
+ const unread=notices.filter(n=>!state.readNotices?.includes(n.id));
+ bell.classList.toggle('read',!unread.length);
+ bell.setAttribute('aria-label','Notifications');
+ if(!unread.length)return;
+ const labels=[];
+ preview.innerHTML=['quiz','message'].map(type=>{
+   const count=unread.filter(n=>n.type===type).length;
+   if(!count)return '';
+   const label=count+' '+(count===1?type:type==='quiz'?'quizzes':'messages');
+   labels.push(label);
+   return '<span title="'+label+'">'+count+icon(type==='quiz'?'quiz':'comment')+'</span>';
+ }).join('');
+ bell.setAttribute('aria-label','Notifications, unread: '+labels.join(', '));
+ if(section==='Stream'){
+   preview.classList.add('open');
+   previewTimer=setTimeout(()=>preview.classList.remove('open'),3000);
+ }
+}
+function openNotifications(){
+ show('Notifications',notices.map(n=>
+   '<div class="notice '+n.type+'">'+icon(n.type==='quiz'?'quiz':'comment')+n.text+'</div>'
+ ).join(''));
+ state.readNotices=notices.map(n=>n.id);
+ refreshNotifications();
+}
 const escapeText = s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;');
 function task(row,i){
   return `<button class="task" data-action="task${i}"><i class="tile t${i}">${icon(['tasks','file','book'][i])}</i><span>${row[0]}<time>${state['done'+i]?'Completed':row[1]+' · '+row[2]}</time></span>${icon('right')}</button>`;
@@ -103,6 +161,7 @@ function render(){
 function panel(content){return '<section class="card"><h2>'+section+'</h2>'+content+'</section>'}
 function change(tab){
  section=tab;filter='All posts';$('input').value='';render();
+ refreshNotifications();
  $('nav .active').scrollIntoView({block:'nearest',inline:'nearest'});
 }
 const dialog=$('dialog');
@@ -145,7 +204,7 @@ document.addEventListener('click',e=>{
  if(a==='Profile')show('Aarav Shah','<p>Student · Section A5</p>'+choice('Saved posts','bookmarks'));
  if(a==='bookmarks'){dialog.close();return change('Saved')}
  if(a==='Leaderboard')show(a,['Mudit Golchha · 98','Diya Rao · 94','Aarav Shah · 90'].map((m,j)=>'<p>'+(j+1)+'. '+m+' points</p>').join(''));
- if(a==='Notifications'){$('.bell').classList.add('read');show(a,'<p>Dr Harimurugan pinned an announcement.</p><p>Mudit Golchha shared Two-Port Networks.</p>')}
+ if(a==='Notifications')openNotifications();
  if(a==='All tasks')show(a,tasks.map(task).join(''));
  if(a.startsWith('task')){
    const [name,type,date,body]=tasks[i];
@@ -163,3 +222,7 @@ document.addEventListener('click',e=>{
 });
 $('input').oninput=render;
 render();
+window.addEventListener('pageshow',()=>{
+ positionHero();
+ refreshNotifications();
+});

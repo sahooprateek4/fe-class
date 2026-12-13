@@ -3,7 +3,8 @@
 body{margin:0;background:#f5f7fb;color:#172441;font:15px/1.5 "Segoe UI",Arial,sans-serif}
 .wrap{width:min(1180px,92%);margin:auto}
 .row,.brand,button,.meta,.meta span,label,.crumb,nav,.author,.file{display:flex;align-items:center;gap:10px}
-header{background:white;border-bottom:1px solid var(--line);margin-bottom:26px}
+header{background:white;border-bottom:1px solid var(--line);margin-bottom:26px;position:sticky;top:0;z-index:5}
+html{overflow-x:clip;scroll-padding-top:76px}
 header .row{height:72px;gap:20px}
 .brand{font-weight:750;font-size:23px;letter-spacing:-1px;text-decoration:none;color:inherit}
 .crumb{border-left:1px solid var(--line);padding-left:22px;font-size:14px;color:var(--gray)}
@@ -15,6 +16,21 @@ i,svg{display:block;flex-shrink:0}
 .bell{margin-left:auto;position:relative}
 .bell:after{content:"";position:absolute;right:7px;top:6px;background:#ff704a;border-radius:50%;width:7px;height:7px;border:2px solid white}
 .bell.read:after{display:none}
+.preview{
+ position:absolute;top:calc(100% + 8px);left:50%;display:flex;gap:12px;
+ background:white;color:var(--blue);padding:11px 15px;border-radius:14px;
+ box-shadow:0 6px 24px #0f276933,0 0 0 1px #1a377010;
+ transform-origin:50% -12px;transform:translate(-50%,-10px) scale(.55);
+ opacity:0;visibility:hidden;transition:transform .22s,opacity .2s,visibility .22s;
+}
+.preview.open{visibility:visible;opacity:1;transform:translate(-50%,0) scale(1)}
+.preview:before{content:"";position:absolute;top:-5px;left:calc(50% - 5px);width:10px;height:10px;background:white;transform:rotate(45deg)}
+.preview span,.notice{display:flex;align-items:center;gap:7px}
+.preview span+span{padding-left:12px;border-left:1px solid var(--line);color:#087c68}
+.notice{padding:14px 0;border-top:1px solid var(--line);gap:12px}
+.notice i{color:var(--blue)}
+.notice.message i{color:#087c68}
+@media(prefers-reduced-motion:reduce){.preview{transition:none}}
 .avatar{display:grid;place-items:center;border-radius:50%;width:43px;height:43px;background:#e7edff;color:#294bb2;font-size:14px;font-weight:700;flex-shrink:0}
 .me{background:#d9e5ff;width:38px;height:38px}
 .hero{background:linear-gradient(115deg,#153da9,#245be7 55%,#3486fc);position:relative;overflow:hidden;color:white;border-radius:20px}
